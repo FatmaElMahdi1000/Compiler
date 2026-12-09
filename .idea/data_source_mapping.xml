@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/src/shared/db/migrations/0000_bumpy_daredevil.sql" value="2e4c3980-8e02-4ae4-a11e-02cf870b697b" />
+  </component>
+</project>
