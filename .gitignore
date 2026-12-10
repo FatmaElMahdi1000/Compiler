@@ -1,0 +1,17 @@
+# Ignore Next.js and Node artifacts
+.next
+next-env.d.ts
+node_modules/
+
+# Ignore environment files that may contain secrets
+.env
+
+# Ignore Drizzle migration snapshots and journals (generated on deploy)
+src/shared/db/migrations/meta/
+
+# Ignore IDE and IntelliJ files
+.idea/
+*.iml
+
+# Swig / temporary check files
+*.check.ts
