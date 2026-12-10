@@ -1,0 +1,447 @@
+{
+  "info": {
+    "name": "Mini Compiler API",
+    "description": "Requests and assertions for the compiler assignment. Start the dev server on port 3002, set the baseUrl variable if your port differs, then use Run collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3002",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Definitions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/definitions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "definitions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('definitions is a non-empty array', () => {",
+              "    pm.expect(body.definitions).to.be.an('array').that.is.not.empty;",
+              "});",
+              "",
+              "pm.test('rows expose the four columns', () => {",
+              "    pm.expect(body.definitions[0]).to.have.all.keys('id', 'name', 'category', 'example');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Lexer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/lexer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "lexer"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int age = 25;\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('six tokens including EOF', () => {",
+              "    pm.expect(body.tokens).to.have.lengthOf(6);",
+              "});",
+              "",
+              "pm.test('no lexical errors in a valid declaration', () => {",
+              "    pm.expect(body.lexicalErrors).to.be.empty;",
+              "    pm.expect(body.valid).to.be.true;",
+              "});",
+              "",
+              "pm.test('the identifier is recorded', () => {",
+              "    pm.expect(body.identifiers[0].name).to.eql('age');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Parser",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/parser",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "parser"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int total = 0;\\nfor (int i = 1; i <= 3; i = i + 1) {\\n    total = total + i;\\n}\\n\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('syntax is valid', () => {",
+              "    pm.expect(body.syntaxErrors).to.be.empty;",
+              "    pm.expect(body.valid).to.be.true;",
+              "});",
+              "",
+              "pm.test('a left-most derivation was recorded', () => {",
+              "    pm.expect(body.derivation.length).to.be.above(0);",
+              "    pm.expect(body.derivation[0].production).to.eql('P → S* EOF');",
+              "});",
+              "",
+              "pm.test('a parse tree is present', () => {",
+              "    pm.expect(body.tree).to.include('Program');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Semantic",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/semantic",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "semantic"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int a = 1; a = b;\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('one semantic error', () => {",
+              "    pm.expect(body.semanticErrors).to.have.lengthOf(1);",
+              "});",
+              "",
+              "pm.test('the undeclared identifier is b', () => {",
+              "    pm.expect(body.semanticErrors[0].category).to.eql('UNDECLARED_VARIABLE');",
+              "    pm.expect(body.semanticErrors[0].identifier).to.eql('b');",
+              "});",
+              "",
+              "pm.test('the request still succeeded', () => {",
+              "    pm.expect(body.valid).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Compile valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compile"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int age = 25;\",\n  \"persist\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('compilation is valid', () => {",
+              "    pm.expect(body.valid).to.be.true;",
+              "    pm.expect(body.summary.semanticErrorCount).to.eql(0);",
+              "});",
+              "",
+              "pm.test('no run was persisted', () => {",
+              "    pm.expect(body.summary.persisted).to.be.false;",
+              "    pm.expect(body.compilationId).to.be.null;",
+              "});",
+              "",
+              "pm.test('summary counts tokens', () => {",
+              "    pm.expect(body.summary.tokenCount).to.eql(6);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Compile syntax error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compile"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int a = 1\\nint b = 2;\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('syntax error is reported', () => {",
+              "    pm.expect(body.valid).to.be.false;",
+              "    pm.expect(body.syntaxErrors).to.have.lengthOf(1);",
+              "    pm.expect(body.syntaxErrors[0].category).to.eql('UNEXPECTED_TOKEN');",
+              "    pm.expect(body.syntaxErrors[0].line).to.eql(2);",
+              "});",
+              "",
+              "pm.test('the full response is still returned', () => {",
+              "    pm.expect(body.tokens).to.be.an('array').that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Compile semantic error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compile"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"int a = 1; a = b + 2;\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('semantic error is reported', () => {",
+              "    pm.expect(body.valid).to.be.false;",
+              "    pm.expect(body.semanticErrors).to.have.lengthOf(1);",
+              "    pm.expect(body.semanticErrors[0].category).to.eql('UNDECLARED_VARIABLE');",
+              "    pm.expect(body.semanticErrors[0].identifier).to.eql('b');",
+              "});",
+              "",
+              "pm.test('summary agrees with the arrays', () => {",
+              "    pm.expect(body.summary.semanticErrorCount).to.eql(1);",
+              "    pm.expect(body.summary.valid).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Invalid body",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compile"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": 123\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('validation error envelope', () => {",
+              "    pm.expect(body.error.code).to.eql('VALIDATION_FAILED');",
+              "});",
+              "",
+              "pm.test('the failure names the source field', () => {",
+              "    pm.expect(JSON.stringify(body.error.details)).to.include('source');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {pgTable, text, number , uuid, unique } from 'drizzle-orm/pg-core'
+import {pgTable, text , uuid, unique } from 'drizzle-orm/pg-core'
 import z from 'zod'
 //•	The database table lexical_definitions stores
 // the language's predefined lexemes (keywords, operators, separators) for display; it is not the symbol table of a submitted program
@@ -25,30 +25,18 @@ export type LexicalCategory = z.infer< typeof categories>;
 export const lexicalDefinitions =
     pgTable('lexical_definitions',
     {
-        id: uuid('id').primaryKey(),
-        name: text('name').notNull(),
+        id: uuid('id').primaryKey().defaultRandom(),
+        lexeme: text('lexeme').notNull(),
         category: text('category').$type<LexicalCategory>().notNull(),
-        example: text('example').notNull()
+        example: text('example')
     },
 
     (t) =>
-        [unique("DeclaredType__Example").on(t.category, t.example),
+        [unique("category__Example").on(t.category, t.example),
 
 
         ]
 )
-
-//Seeding the table with baseline  C Subset
-
-export const initialDefinitions = array<
-    {
-
-        
-
-    }
-
-    >
-
 
 
 

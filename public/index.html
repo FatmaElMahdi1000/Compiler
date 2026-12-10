@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lexical Definitions · Mini Compiler</title>
+  <meta name="description" content="Browse and filter the predefined lexemes of the mini compiler language, or add a new definition." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/studio.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Mini Compiler home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">
+        <strong>mini compiler</strong>
+        <small>lexical studio</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-link is-active" href="index.html" aria-current="page">Definitions</a>
+      <a class="nav-link" href="add.html">Add definition</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Phase 1 · Lexical analysis</p>
+      <h1>The language&rsquo;s <span class="accent">definitions</span>.</h1>
+      <p class="lede">
+        Every fixed lexeme the compiler recognises &mdash; keywords, operators, separators and more.
+        Search the catalog, filter by category, and extend the language whenever you need a new token.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="add.html">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add a definition
+        </a>
+        <button class="btn btn-ghost" id="btn-refresh" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          Refresh
+        </button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Catalog summary">
+      <article class="stat-card">
+        <p class="stat-label">Total definitions</p>
+        <p class="stat-value" id="stat-total" data-state="idle">&mdash;</p>
+        <p class="stat-foot">stored in the database</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Showing</p>
+        <p class="stat-value" id="stat-showing" data-state="idle">&mdash;</p>
+        <p class="stat-foot" id="stat-showing-foot">after filters</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Categories</p>
+        <p class="stat-value" id="stat-cats" data-state="idle">&mdash;</p>
+        <p class="stat-foot">token classes in use</p>
+      </article>
+      <article class="stat-card stat-card-live">
+        <p class="stat-label">Connection</p>
+        <p class="live-line"><span class="dot" id="live-dot"></span><span id="live-text">Connecting&hellip;</span></p>
+        <p class="stat-foot">GET /api/v1/definition/all-definitions</p>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="catalog-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="catalog-title">Definition catalog</h2>
+          <p class="panel-sub">All predefined lexemes, ready for the scanner.</p>
+        </div>
+        <span class="panel-tag" id="panel-tag">5 categories</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <label class="sr-only" for="q">Search definitions</label>
+          <input id="q" type="search" placeholder="Search by lexeme, category or example&hellip;" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="filter-pills" id="filters" role="group" aria-label="Filter by category">
+          <span class="filter-placeholder">Loading filters&hellip;</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="def-table">
+          <thead>
+            <tr>
+              <th class="col-lexeme" scope="col">Lexeme</th>
+              <th class="col-cat" scope="col">Category</th>
+              <th class="col-ex" scope="col">Example</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr class="empty-row">
+              <td colspan="3">
+                <div class="empty-state"><span class="spinner" aria-hidden="true"></span>Loading definitions&hellip;</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="table-foot" id="table-foot"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Mini Compiler &middot; Lexical analysis phase</span>
+    <span class="footer-right"><span class="dot" id="footer-dot"></span><span id="footer-text">API: not connected</span></span>
+  </footer>
+
+  <script src="assets/api.js"></script>
+  <script src="assets/catalog.js"></script>
+</body>
+</html>

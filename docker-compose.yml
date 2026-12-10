@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: compiler
+    environment:
+      POSTGRES_USER: compiler
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: compiler
+    ports:
+      - "56112:5432"
+    volumes:
+      - compiler-db:/var/lib/postgresql/data
+
+
+volumes:
+  compiler-db:
