@@ -15,3 +15,12 @@ src/shared/db/migrations/meta/
 
 # Swig / temporary check files
 *.check.ts
+
+# Next.js build output
+*.local
+
+# Next.js analytics
+/.*
+
+# Large Next.js SWC binaries (Windows)
+node_modules/@next/swc-win32-x64-msvc/
