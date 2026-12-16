@@ -9,6 +9,7 @@ import {
 //NOTE:  `function` and `async` are not allowed inside an interface
 export interface definitionsRepo
 {
+    //method signature
     addLexicalDefinition(definition: LexicalDefinition): Promise<void>;
     getLexicalDefinitions(): Promise<LexicalOutputSchema[]>;
     removeLexicalDefinition(lexemeId: string): Promise<boolean>;

@@ -24,3 +24,4 @@ src/shared/db/migrations/meta/
 
 # Large Next.js SWC binaries (Windows)
 node_modules/@next/swc-win32-x64-msvc/
+tsconfig.tsbuildinfo

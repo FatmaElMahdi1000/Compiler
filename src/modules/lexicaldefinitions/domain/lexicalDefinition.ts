@@ -12,6 +12,7 @@ export const lexicalDefinitionSchema =
         category: categories, //z.enum()
         example: z.string().trim().optional().nullable() //can be null
     });
+
 export type LexicalDefinition = z.infer<typeof lexicalDefinitionSchema>;
 
 

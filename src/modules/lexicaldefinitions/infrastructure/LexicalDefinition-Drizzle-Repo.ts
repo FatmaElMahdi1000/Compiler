@@ -29,7 +29,8 @@ export class definitionsRepoImpl implements definitionsRepo
             //Example condition  Drizzle's eq() expects a non-null value, so I added ternary to check if there's a null value first
             const exampleCondition =
 
-                definition.example == null? isNull(lexicalDefinitions.example) : eq(lexicalDefinitions.example, definition.example);
+                definition.example == null? isNull(lexicalDefinitions.example)
+                    : eq(lexicalDefinitions.example, definition.example);
 
             //making sure the definition is not in lexeme is not in the table before adding
             //only returning an id
@@ -38,9 +39,7 @@ export class definitionsRepoImpl implements definitionsRepo
                 .from(lexicalDefinitions)
                 .where(
                     and(
-                        eq(lexicalDefinitions.lexeme, definition.lexeme),
-                        exampleCondition
-                    )
+                        eq(lexicalDefinitions.lexeme, definition.lexeme), exampleCondition)
                 )
                 .limit(1);
             //already exists: app error

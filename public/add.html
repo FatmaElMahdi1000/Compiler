@@ -3,144 +3,87 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Add Definition · Mini Compiler</title>
-  <meta name="description" content="Register a new lexeme in the mini compiler language catalog." />
+  <title>Mini Compiler - Add Definition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/studio.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #fafafa; --ink: #1f2937; --muted: #6b7280; --accent: #10b981; --card: #fff; --border: #e5e7eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--ink); padding: 2rem; }
+    .max-w-md { max-width: 480px; margin: 0 auto; }
+    .hero { padding: 3rem 0; text-align: center; }
+    .hero h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .hero .accent { color: var(--accent); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin: 1.5rem 0; }
+    .panel h2 { margin-bottom: 0.75rem; color: var(--ink); }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; margin-bottom: 0.3rem; font-size: 0.85rem; }
+    .field input { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.9rem; }
+    .field select { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.9rem; }
+    .btn { padding: 0.5rem 1rem; background: var(--accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; width: 100%; }
+    .btn-secondary { background: #6b7280; margin-top: 0.5rem; }
+    .result { margin-top: 1rem; padding: 1rem; border-radius: 4px; }
+    .valid { background: #d1fae5; color: #055a3a; }
+    .invalid { background: #fecaca; color: #991b1b; }
+  </style>
 </head>
 <body>
-  <div class="page-bg" aria-hidden="true">
-    <span class="orb orb-a"></span>
-    <span class="orb orb-b"></span>
+  <div class="max-w-md">
+    <div class="hero">
+      <h1>Add <span class="accent">Definition</span></h1>
+      <p>Register a new lexeme</p>
+    </div>
+
+    <section>
+      <div class="panel">
+        <h2>New Lexical Definition</h2>
+        <form id="addForm">
+          <div class="field">
+            <label>Lexeme <span class="req">*</span></label>
+            <input type="text" id="lexeme" name="lexeme" required placeholder="e.g. if, while, :=, +" />
+          </div>
+          <div class="field">
+            <label>Category <span class="req">*</span></label>
+            <select id="category" name="category" required>
+              <option value="KEYWORD">Keyword</option>
+              <option value="ARITHMETIC">Arithmetic</option>
+              <option value="OPERATOR">Operator</option>
+              <option value="SEPARATOR">Separator</option>
+              <option value="IDENTIFIER">Identifier</option>
+              <option value="INTEGER">Integer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Example <span class="opt">(optional)</span></label>
+            <input type="text" id="example" name="example" placeholder="e.g. while (i < 10)" />
+          </div>
+          <p class="result" id="formResult"></p>
+          <button class="btn" type="submit">Save Definition</button>
+          <a class="btn btn-secondary" href="index.html">Cancel</a>
+        </form>
+      </div>
+    </section>
   </div>
 
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Mini Compiler home">
-      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="brand-name">
-        <strong>mini compiler</strong>
-        <small>lexical studio</small>
-      </span>
-    </a>
-    <nav class="site-nav" aria-label="Primary">
-      <a class="nav-link" href="index.html">Definitions</a>
-      <a class="nav-link is-active" href="add.html" aria-current="page">Add definition</a>
-    </nav>
-  </header>
-
-  <main class="shell">
-    <section class="hero hero-compact">
-      <p class="eyebrow">Phase 1 · Lexical analysis</p>
-      <h1>Add a <span class="accent">definition</span>.</h1>
-      <p class="lede">Register a new lexeme in the language catalog. It is saved to the database and becomes available to the scanner.</p>
-    </section>
-
-    <div class="add-layout">
-      <section class="panel" aria-labelledby="form-title">
-        <div class="panel-head">
-          <div>
-            <h2 id="form-title">New lexeme</h2>
-            <p class="panel-sub">The lexeme must match the token exactly as it appears in source.</p>
-          </div>
-        </div>
-
-        <div class="preview" id="preview" aria-live="polite">
-          <span class="preview-label">Preview</span>
-          <span class="lexeme" id="preview-lexeme">lexeme</span>
-          <span class="cat-badge" id="preview-badge" style="--badge-fg:#6a6862;--badge-bg:#f5f4f1;--badge-line:#e6e4df;--badge-dot:#a7a39b">
-            <span class="pill-dot"></span><span id="preview-cat">Keyword</span>
-          </span>
-        </div>
-
-        <form id="add-form" class="add-form" novalidate>
-          <div class="field">
-            <label class="field-label" for="f-lexeme">Lexeme <span class="req" aria-hidden="true">*</span></label>
-            <input class="input mono" id="f-lexeme" name="lexeme" type="text" placeholder="e.g. while   or   ++   or   <=" required maxlength="32" autocomplete="off" spellcheck="false" />
-            <p class="field-hint">The exact token the scanner should match.</p>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="f-cat">Category <span class="req" aria-hidden="true">*</span></label>
-            <div class="select-wrap">
-              <select class="input select" id="f-cat" name="category" required></select>
-            </div>
-            <p class="field-hint">The lexical class this token belongs to.</p>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="f-example">Example <span class="opt">(optional)</span></label>
-            <input class="input" id="f-example" name="example" type="text" placeholder="e.g. while (i < 10) { }" maxlength="120" autocomplete="off" spellcheck="false" />
-            <p class="field-hint">A short usage snippet shown in the catalog.</p>
-          </div>
-
-          <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
-
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit" id="btn-add">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Save definition
-            </button>
-            <a class="btn btn-ghost" href="index.html">Back to catalog</a>
-          </div>
-        </form>
-      </section>
-
-      <aside class="panel side-panel">
-        <div class="panel-head">
-          <div>
-            <h2>Good to know</h2>
-            <p class="panel-sub">How the catalog behaves.</p>
-          </div>
-        </div>
-
-        <ul class="info-list">
-          <li class="info-item">
-            <span class="info-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </span>
-            <div>
-              <strong>Unique tokens</strong>
-              <p>The database rejects a duplicate lexeme, so each token is defined once.</p>
-            </div>
-          </li>
-          <li class="info-item">
-            <span class="info-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-            </span>
-            <div>
-              <strong>Exact match</strong>
-              <p>Enter the lexeme precisely &mdash; for example <code>while</code>, <code>&lt;=</code> or <code>++</code> &mdash; with no extra spaces.</p>
-            </div>
-          </li>
-          <li class="info-item">
-            <span class="info-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            </span>
-            <div>
-              <strong>Stored in PostgreSQL</strong>
-              <p>Definitions live in the <code>lexical_definitions</code> table and are served by the API.</p>
-            </div>
-          </li>
-        </ul>
-
-        <div class="aside-note">
-          <span class="aside-note-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          </span>
-          <p>The lexical analyzer reads this catalog when recognising tokens, so a new definition immediately extends the language.</p>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <span>Mini Compiler &middot; Lexical analysis phase</span>
-    <span class="footer-right"><span class="dot" id="footer-dot"></span><span id="footer-text">API: not connected</span></span>
-  </footer>
-
-  <script src="assets/api.js"></script>
-  <script src="assets/add.js"></script>
+  <script>
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lexeme = document.getElementById('lexeme').value;
+      const category = document.getElementById('category').value;
+      const example = document.getElementById('example').value;
+      
+      const resp = await fetch('/api/v1/definition/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lexeme, category, example })
+      });
+      const data = await resp.json();
+      
+      const resultDiv = document.getElementById('formResult');
+      resultDiv.className = data.success ? 'result valid' : 'result invalid';
+      resultDiv.textContent = data.message || data.error || 'Unknown response';
+    });
+  </script>
 </body>
 </html>
