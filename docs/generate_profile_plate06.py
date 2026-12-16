@@ -115,7 +115,7 @@ def build_svg() -> str:
   </g>
   <line x1="112" y1="116" x2="196" y2="116" stroke="#C8A45C" stroke-width="1.1" stroke-opacity="0.75"/>
   <g font-family="'Cascadia Code', Consolas, monospace" font-size="13.5" fill="#9A9384">
-    <text x="112" y="150">TypeScript  ·  Next.js  ·  PostgreSQL  ·  Drizzle ORM  ·  Recursive descent  ·  LMD derivation</text>
+    <text x="112" y="150">Full-stack TypeScript  ·  Next.js API  ·  PostgreSQL  ·  Drizzle ORM  ·  Recursive descent  ·  LMD derivation</text>
   </g>
   <g fill="none" stroke="#C8A45C" stroke-opacity="0.35" stroke-width="1">
     <rect x="10" y="10" width="1180" height="180"/>
